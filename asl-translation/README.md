@@ -21,11 +21,11 @@ Camera frames and the short rolling sequence buffer are processed in the browser
 
 ## Phase 3–6 implementation status
 - **Phase 3 — Device performance/capture validation:** performance diagnostics are implemented (estimated processing rate, inference time, actual camera resolution, slow-frame intervals). **Not complete—requires real iPhone testing** for lighting, framing, hand visibility, dropped frames, heat and battery behavior.
-- **Phase 4 — Dataset and consent framework:** protocol documented in [DATASET_AND_MODEL_PROTOCOL.md](research/DATASET_AND_MODEL_PROTOCOL.md); capture UI includes a consent confirmation gate and pseudonymous signer code. **Not complete—each signer still needs an actual documented consent record and dataset licenses must be reviewed individually.** The app does not collect or verify consent documents.
+- **Phase 4 — Dataset and consent framework:** protocol documented in [DATASET_AND_MODEL_PROTOCOL.md](research/DATASET_AND_MODEL_PROTOCOL.md); How2Sign, WLASL and ASL Citizen restrictions assessed; capture UI includes a consent confirmation gate and pseudonymous signer code. **Not complete—each signer still needs an actual documented consent record and dataset licenses must be reviewed individually.** The app does not collect or verify consent documents.
 - **Phase 5 — Isolated sign recognition:** normalized landmark feature capture and JSON export are implemented. **Not complete—no vocabulary has been approved, no licensed annotated corpus is present, and no classifier has been trained or evaluated.**
 - **Phase 6 — Continuous sequence recognition:** explicit start/stop sequence capture and timestamped feature export are implemented. **Not complete—no temporal model or segmentation system has been trained or validated.**
 
-See [the dataset, consent, and model protocol](research/DATASET_AND_MODEL_PROTOCOL.md) and [dataset manifest template](research/DATASET_MANIFEST_TEMPLATE.json) before collecting or importing any examples.
+See [the dataset, consent, and model protocol](research/DATASET_AND_MODEL_PROTOCOL.md) and [dataset manifest template](research/DATASET_MANIFEST_TEMPLATE.json) before collecting or importing any examples. The currently reviewed public datasets are restricted to non-commercial or academic/computational use under their published terms; none is cleared for commercial model training.
 
 ## Full project roadmap
 1. iPhone camera and hand tracking — camera verified by user; initial hand tracker.
