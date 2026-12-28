@@ -1,25 +1,37 @@
-# ASL Translation — iPhone Prototype 0.2
+# ASL Translation — iPhone Prototype 0.3
 
 ## Run on iPhone
-1. Open the HTTPS page in Safari: https://esixenterprises-hue.github.io/asl-translation/
-2. Tap **Start camera** and allow camera access.
-3. Keep hands visible in good lighting. Tap **Stop camera** when finished.
-4. Optional: Safari Share → Add to Home Screen.
-
-This version is designed for a portrait phone screen and tries the GPU delegate first, then falls back to CPU if GPU setup fails.
+Open the HTTPS site in Safari: https://esixenterprises-hue.github.io/asl-translation/
+Tap **Start camera** and allow camera access. Keep face, shoulders, and hands in frame. Stop tracking when finished. Safari Share → Add to Home Screen is optional.
 
 ## Current capability
-This is a hand-landmark tracking test only. It can display up to 2 hands and their 21 landmarks. It does not yet recognize signs, infer ASL grammar, or translate sentences.
+- Tracks up to two hands (21 landmarks per hand).
+- Tracks one face with facial landmark contours and MediaPipe face blendshape coefficients.
+- Tracks one upper-body pose.
+- Builds a rolling, in-memory sequence buffer (up to 8 seconds / 80 samples) containing synchronized hand, face, pose and blendshape observations.
+- Does not save the sequence, record video, upload camera frames to an application backend, recognize signs, infer emotions, or translate ASL.
+
+Face and pose inference are run every third video frame to reduce load on iPhone. Hands are tracked on each processed video frame. Performance and model compatibility still need user testing on the target iPhone.
 
 ## Privacy
-Camera frames are processed locally in the browser by this page. The page fetches the MediaPipe JavaScript library and model from public CDNs. No application server or recording feature is included.
+Camera frames and the short rolling sequence buffer are processed in the browser. The buffer is discarded when tracking stops or the page closes. MediaPipe code and model files are downloaded from public CDNs. No application server is included.
 
-## Next engineering milestones
-1. Verify Safari camera access and stable landmark tracking on the target iPhone.
-2. Add face and upper-body landmarks, preserving synchronized time sequences.
-3. Create a consent-based, signer-diverse evaluation dataset.
-4. Train and evaluate temporal sign recognition.
-5. Add ASL linguistic structure and English translation.
-6. Evaluate with Deaf and fluent ASL users before making translation claims.
+## Full project roadmap
+1. iPhone camera and hand tracking — camera verified by user; initial hand tracker.
+2. Multimodal tracking — hand, face, upper-body pose, facial blendshape observations and synchronized short sequence buffer.
+3. Device performance and capture validation — verify frame rate, lighting, distance, framing, left/right hands, dropped frames, thermal/battery behavior on target iPhone.
+4. Dataset and consent framework — identify appropriately licensed data; establish consent, signer diversity, annotation standards and privacy protections.
+5. Isolated sign recognition — train/evaluate a limited vocabulary baseline, with signer-independent test splits.
+6. Continuous sign sequence recognition — recognize transitions and temporal patterns rather than isolated still frames.
+7. ASL linguistic representation — develop gloss/feature sequence handling and preserve non-manual grammatical markers; avoid treating gloss as a complete language representation.
+8. ASL-to-English translation — build and evaluate context-aware sentence translation, with uncertainty and correction handling.
+9. English-to-ASL support — explore validated signing output with Deaf/ASL-fluent collaborators; avoid presenting unvalidated avatar signing as fluent ASL.
+10. Conversation interface — turn-taking, readable captions, optional speech output, correction tools and accessibility settings.
+11. Community evaluation and safety — test with Deaf and fluent ASL users, measure errors and bias, and clearly communicate limitations.
+12. Release and maintenance — privacy/security review, licensing audit, performance optimization, deployment, feedback process and versioned model updates.
 
-Do not use research datasets or models commercially unless their licenses explicitly permit it. Dataset access does not automatically grant redistribution or commercial rights.
+## Dataset and licensing
+Do not assume a research dataset or model can be used commercially. Review the specific license, consent conditions, redistribution limits, and permitted use before downloading, training, publishing, or commercializing. A dataset being publicly accessible does not mean unrestricted use.
+
+## Important limitation
+This is a research prototype, not a certified interpreter or substitute for qualified human interpretation. ASL has its own grammar and uses hand shape, movement, location, orientation, facial expression, body movement, and context.
