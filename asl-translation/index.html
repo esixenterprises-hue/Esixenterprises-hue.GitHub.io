@@ -23,7 +23,7 @@ details{color:var(--muted);font-size:.9rem}summary{color:var(--ink);font-weight:
 @media(min-width:600px){main{padding:26px}.stage{aspect-ratio:4/3;max-height:none}}
 </style></head>
 <body><main>
-<header><div class="eyebrow">iPhone research prototype · 0.4</div><h1>ASL Translation</h1><p>Multimodal movement capture for context-aware ASL research.</p></header>
+<header><div class="eyebrow">iPhone research prototype · 0.5</div><h1>ASL Translation</h1><p>Multimodal movement capture for context-aware ASL research.</p></header>
 <section class="panel">
  <div class="topline"><strong>Live camera</strong><span class="status" id="systemStatus">Camera off</span></div>
  <div class="stage"><div class="placeholder" id="placeholder"><strong>Camera preview</strong><p>Tap Start camera and allow Safari camera access. Keep your face, shoulders and hands in frame.</p></div><video id="video" playsinline muted></video><canvas id="overlay"></canvas></div>
@@ -43,6 +43,20 @@ details{color:var(--muted);font-size:.9rem}summary{color:var(--ink);font-weight:
  </div>
  <p class="notice" style="margin-top:12px">This version tracks visual landmarks and facial blendshape coefficients. It does not identify signs, infer emotions, or translate ASL. Sequence samples stay temporarily in memory and are discarded when tracking stops or the page closes.</p>
 </section>
+<section class="panel">
+ <div class="eyebrow">Research capture · Phases 4–6</div>
+ <p>Collect only samples with the signer's documented permission. This prototype captures landmark features and timing, not camera video. Nothing is uploaded to an application server.</p>
+ <label for="signLabel" style="display:block;margin-top:10px;font-weight:700">Human-checked sign label / gloss</label>
+ <input id="signLabel" autocomplete="off" placeholder="Example: HELLO (reviewed label)" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0c1726;color:var(--ink);font-size:1rem;margin-top:6px">
+ <label for="signerCode" style="display:block;margin-top:10px;font-weight:700">Pseudonymous signer code</label>
+ <input id="signerCode" autocomplete="off" placeholder="Example: signer-001 (no real name)" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0c1726;color:var(--ink);font-size:1rem;margin-top:6px">
+ <label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;color:var(--muted)"><input id="consentCheck" type="checkbox" style="margin-top:4px;transform:scale(1.2)"><span>I confirm the signer is an adult and has given documented permission for this specific research capture and export. Exported landmark data must be protected; this confirmation does not grant public or commercial-use rights.</span></label>
+ <div class="controls"><button id="captureIsolated" class="secondary" disabled>Capture isolated sample</button><button id="sequenceButton" class="secondary" disabled>Start sequence</button></div>
+ <div class="controls"><button id="exportSamples" class="secondary" disabled>Export research JSON</button><button id="clearSamples" class="secondary" disabled>Clear captured samples</button></div>
+ <div class="stats" style="margin-top:12px"><div class="stat"><small>Isolated examples</small><strong id="isolatedCount">0</strong></div><div class="stat"><small>Sequence examples</small><strong id="sequenceCount">0</strong></div></div>
+ <p id="captureMessage" class="statusline" aria-live="polite">Capture is disabled until tracking is active, the label and signer code are entered, and consent is confirmed.</p>
+ <p class="notice">Research capture only. No sign classifier or temporal model is trained in this version.</p>
+</section>
 <section class="panel"><details><summary>Privacy, performance and compatibility</summary>
  <p>Camera frames and the rolling sequence buffer are processed in this browser tab. No recording or application-server upload is included. MediaPipe code and model files are downloaded from public CDNs.</p>
  <p>To reduce iPhone load, the camera requests an ideal 720×960 stream; the actual resolution is shown in diagnostics. Hand tracking runs on each processed video frame while face and pose tracking run every third frame. FPS, inference time, camera resolution and slow frame intervals are estimates for device testing, not certified benchmarks. Keep the phone steady, use good lighting, and frame face, shoulders and hands.</p>
@@ -55,12 +69,13 @@ import {FilesetResolver,HandLandmarker,FaceLandmarker,PoseLandmarker,DrawingUtil
 const $=id=>document.getElementById(id),video=$("video"),canvas=$("overlay"),ctx=canvas.getContext("2d");
 let stream=null,handsModel=null,faceModel=null,poseModel=null,running=false,raf=0,lastVideoTime=-1,frameNo=0;
 let latestHands=[],latestFace=[],latestPose=[],latestBlendshapes=[],sequence=[];
+let latestHandedness=[],isolatedExamples=[],sequenceExamples=[],activeCapture=null;
 let frameTimes=[],lastProcessedAt=0,slowFrameCount=0,lastMetricsAt=0,inferenceMs=0;
 const MAX_AGE_MS=8000,MAX_SAMPLES=80;
 function message(t){$("message").textContent=t}
 function resize(){const w=video.videoWidth||480,h=video.videoHeight||640;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}}
 function stop(){
- running=false;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
+ running=false;activeCapture=null;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
  ctx.clearRect(0,0,canvas.width,canvas.height);latestHands=[];latestFace=[];latestPose=[];latestBlendshapes=[];sequence=[];
  $("hands").textContent="—";$("face").textContent="—";$("pose").textContent="—";$("samples").textContent="0";
  $("fps").textContent="—";$("inference").textContent="—";$("resolution").textContent="—";$("slowFrames").textContent="0";frameTimes=[];lastProcessedAt=0;slowFrameCount=0;
@@ -86,19 +101,72 @@ async function loadModels(){
  faceModel=await create(FaceLandmarker,vision,{path:base+"face_landmarker/face_landmarker/float16/1/face_landmarker.task",extra:{numFaces:1,outputFaceBlendshapes:true}});
  poseModel=await create(PoseLandmarker,vision,{path:base+"pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",extra:{numPoses:1}});
 }
+function captureReady(){return running&&$("consentCheck").checked&&$("signLabel").value.trim().length>0&&$("signerCode").value.trim().length>0}
+function updateCaptureControls(){
+ const ready=captureReady();
+ $("captureIsolated").disabled=!ready||!latestHands.length||isolatedExamples.length>=100;
+ $("sequenceButton").disabled=!ready||(!activeCapture&&(!latestHands.length||sequenceExamples.length>=40));
+ $("sequenceButton").textContent=activeCapture?"Stop & save sequence":"Start sequence";
+ $("exportSamples").disabled=isolatedExamples.length+sequenceExamples.length===0;
+ $("clearSamples").disabled=isolatedExamples.length+sequenceExamples.length===0;
+ $("isolatedCount").textContent=String(isolatedExamples.length);
+ $("sequenceCount").textContent=String(sequenceExamples.length);
+}
+function featureSnapshot(){
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+ const hands=latestHands.slice(0,2).map((hand,i)=>{
+  const wrist=hand[0]||{x:0,y:0,z:0},scale=Math.max(dist(wrist,hand[9]||wrist),0.0001);
+  return {handedness:latestHandedness[i]?.[0]?.categoryName||"unknown",points:hand.map(p=>[(p.x-wrist.x)/scale,(p.y-wrist.y)/scale,(p.z-wrist.z)/scale])};
+ });
+ const pose=latestPose[0]||[],poseIds=[11,12,13,14,15,16,23,24,25,26];
+ const face=latestFace[0]||[],faceIds=[1,10,13,14,152,234,454,61,291];
+ const anchor=pose[11]&&pose[12]?{x:(pose[11].x+pose[12].x)/2,y:(pose[11].y+pose[12].y)/2,z:(pose[11].z+pose[12].z)/2}:{x:0,y:0,z:0};
+ const shoulderScale=pose[11]&&pose[12]?Math.max(Math.hypot(pose[11].x-pose[12].x,pose[11].y-pose[12].y),0.001):1;
+ const poseFeatures=poseIds.map(id=>{const p=pose[id];return p?[(p.x-anchor.x)/shoulderScale,(p.y-anchor.y)/shoulderScale,p.z/shoulderScale,p.visibility??0]:[0,0,0,0]});
+ const faceFeatures=faceIds.map(id=>{const p=face[id];return p?[p.x,p.y,p.z]:[0,0,0]});
+ return {hands,pose:poseFeatures,face:faceFeatures,blendshapes:latestBlendshapes};
+}
+function captureMeta(task){return {schema_version:"1.0",example_id:"asl-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),task,label:$("signLabel").value.trim(),signer_code:$("signerCode").value.trim(),consent_record_id:"not-collected-in-app",dataset_source:"user-captured-prototype",capture_timestamp:new Date().toISOString(),feature_version:"landmark-relative-v1"}}
+function addIsolated(){
+ if(!captureReady()||!latestHands.length)return;
+ isolatedExamples.push({...captureMeta("isolated"),frames:[{elapsed_ms:0,features:featureSnapshot()}]});
+ $("captureMessage").textContent="Isolated feature sample captured in memory. Export it if you intend to retain it.";
+ updateCaptureControls();
+}
+function toggleSequence(){
+ if(!captureReady())return;
+ if(!activeCapture){activeCapture={...captureMeta("continuous"),startedAt:performance.now(),frames:[]};$("captureMessage").textContent="Sequence recording started. Perform one clearly bounded example, then stop.";updateCaptureControls();return;}
+ if(activeCapture.frames.length<2){$("captureMessage").textContent="Sequence too short; capture at least two sampled frames.";activeCapture=null;updateCaptureControls();return;}
+ const saved={...activeCapture,frames:activeCapture.frames};delete saved.startedAt;sequenceExamples.push(saved);activeCapture=null;
+ $("captureMessage").textContent="Sequence saved in memory. Export JSON to retain it.";updateCaptureControls();
+}
+function exportResearch(){
+ const payload={schema_version:"1.0",exported_at:new Date().toISOString(),notice:"Consent-governed research features; not a trained recognizer. Protect this file as sensitive data.",isolated_examples:isolatedExamples,continuous_examples:sequenceExamples};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="asl-research-samples-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $("captureMessage").textContent="Export initiated by user. Browser downloaded JSON; no server upload occurred.";
+}
+function clearResearch(){isolatedExamples=[];sequenceExamples=[];activeCapture=null;$("captureMessage").textContent="Captured samples cleared from this tab's memory.";updateCaptureControls();}
+$("captureIsolated").addEventListener("click",addIsolated);
+$("sequenceButton").addEventListener("click",toggleSequence);
+$("exportSamples").addEventListener("click",exportResearch);
+$("clearSamples").addEventListener("click",clearResearch);
+["signLabel","signerCode"].forEach(id=>$(id).addEventListener("input",updateCaptureControls));
+$("consentCheck").addEventListener("change",()=>{if(!$("consentCheck").checked&&activeCapture){activeCapture=null;$("captureMessage").textContent="Consent confirmation withdrawn; active sequence discarded.";}updateCaptureControls();});
 function loop(){
  if(!running)return;
  if(video.readyState>=2&&video.currentTime!==lastVideoTime){
   lastVideoTime=video.currentTime;frameNo++;const now=performance.now();
   try{
    const inferStart=performance.now();
-   const hr=handsModel.detectForVideo(video,now);latestHands=hr.landmarks||[];
+   const hr=handsModel.detectForVideo(video,now);latestHands=hr.landmarks||[];latestHandedness=hr.handednesses||[];
    if(frameNo%3===0){
     const fr=faceModel.detectForVideo(video,now),pr=poseModel.detectForVideo(video,now);
     latestFace=fr.faceLandmarks||[];latestPose=pr.landmarks||[];
     latestBlendshapes=(fr.faceBlendshapes||[]).map(face=>face.categories.map(c=>({name:c.categoryName,score:c.score})));
     sequence.push({t:now,hands:latestHands.map(clonePoints),face:latestFace.map(clonePoints),pose:latestPose.map(clonePoints),faceBlendshapes:latestBlendshapes});
     sequence=sequence.filter(s=>now-s.t<=MAX_AGE_MS).slice(-MAX_SAMPLES);
+    if(activeCapture){activeCapture.frames.push({elapsed_ms:Math.round(now-activeCapture.startedAt),features:featureSnapshot()});if(activeCapture.frames.length>=300)toggleSequence();}
    }
    inferenceMs=performance.now()-inferStart;
    if(lastProcessedAt&&now-lastProcessedAt>100)slowFrameCount++;
@@ -111,7 +179,7 @@ function loop(){
     $("slowFrames").textContent=String(slowFrameCount);
     lastMetricsAt=now;
    }
-   draw();
+   draw();updateCaptureControls();
   }catch(e){message("Tracking error: "+(e.message||"unknown error"));stop();return}
  }
  raf=requestAnimationFrame(loop);
