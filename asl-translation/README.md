@@ -1,4 +1,4 @@
-# ASL Translation — iPhone Prototype 0.3
+# ASL Translation — iPhone Prototype 0.4
 
 ## Run on iPhone
 Open the HTTPS site in Safari: https://esixenterprises-hue.github.io/asl-translation/
@@ -11,7 +11,7 @@ Tap **Start camera** and allow camera access. Keep face, shoulders, and hands in
 - Builds a rolling, in-memory sequence buffer (up to 8 seconds / 80 samples) containing synchronized hand, face, pose and blendshape observations.
 - Does not save the sequence, record video, upload camera frames to an application backend, recognize signs, infer emotions, or translate ASL.
 
-Face and pose inference are run every third video frame to reduce load on iPhone. Hands are tracked on each processed video frame. Performance and model compatibility still need user testing on the target iPhone.
+Face and pose inference are run every third video frame to reduce load on iPhone. Hands are tracked on each processed video frame. Prototype 0.4 adds live estimated processing rate, inference time, actual camera resolution and slow-frame interval diagnostics. The camera requests an ideal 720×960 stream to reduce device load. These are diagnostic estimates, not certified benchmarks; real-device testing remains necessary.
 
 ## Privacy
 Camera frames and the short rolling sequence buffer are processed in the browser. The buffer is discarded when tracking stops or the page closes. MediaPipe code and model files are downloaded from public CDNs. No application server is included.
@@ -19,7 +19,7 @@ Camera frames and the short rolling sequence buffer are processed in the browser
 ## Full project roadmap
 1. iPhone camera and hand tracking — camera verified by user; initial hand tracker.
 2. Multimodal tracking — hand, face, upper-body pose, facial blendshape observations and synchronized short sequence buffer.
-3. Device performance and capture validation — verify frame rate, lighting, distance, framing, left/right hands, dropped frames, thermal/battery behavior on target iPhone.
+3. Device performance and capture validation — instrumented in prototype 0.4; awaiting user testing of processing rate, inference time, camera resolution, slow-frame intervals, lighting, distance, framing, left/right hands, heat and battery behavior.
 4. Dataset and consent framework — identify appropriately licensed data; establish consent, signer diversity, annotation standards and privacy protections.
 5. Isolated sign recognition — train/evaluate a limited vocabulary baseline, with signer-independent test splits.
 6. Continuous sign sequence recognition — recognize transitions and temporal patterns rather than isolated still frames.
