@@ -23,7 +23,7 @@ details{color:var(--muted);font-size:.9rem}summary{color:var(--ink);font-weight:
 @media(min-width:600px){main{padding:26px}.stage{aspect-ratio:4/3;max-height:none}}
 </style></head>
 <body><main>
-<header><div class="eyebrow">iPhone research prototype · 0.3</div><h1>ASL Translation</h1><p>Multimodal movement capture for context-aware ASL research.</p></header>
+<header><div class="eyebrow">iPhone research prototype · 0.4</div><h1>ASL Translation</h1><p>Multimodal movement capture for context-aware ASL research.</p></header>
 <section class="panel">
  <div class="topline"><strong>Live camera</strong><span class="status" id="systemStatus">Camera off</span></div>
  <div class="stage"><div class="placeholder" id="placeholder"><strong>Camera preview</strong><p>Tap Start camera and allow Safari camera access. Keep your face, shoulders and hands in frame.</p></div><video id="video" playsinline muted></video><canvas id="overlay"></canvas></div>
@@ -36,12 +36,16 @@ details{color:var(--muted);font-size:.9rem}summary{color:var(--ink);font-weight:
   <div class="stat"><small>Face detected</small><strong id="face">—</strong></div>
   <div class="stat"><small>Body pose detected</small><strong id="pose">—</strong></div>
   <div class="stat"><small>Recent sequence samples</small><strong id="samples">0</strong></div>
+  <div class="stat"><small>Processing rate</small><strong id="fps">—</strong></div>
+  <div class="stat"><small>Inference time</small><strong id="inference">—</strong></div>
+  <div class="stat"><small>Camera resolution</small><strong id="resolution">—</strong></div>
+  <div class="stat"><small>Slow frame intervals</small><strong id="slowFrames">0</strong></div>
  </div>
  <p class="notice" style="margin-top:12px">This version tracks visual landmarks and facial blendshape coefficients. It does not identify signs, infer emotions, or translate ASL. Sequence samples stay temporarily in memory and are discarded when tracking stops or the page closes.</p>
 </section>
 <section class="panel"><details><summary>Privacy, performance and compatibility</summary>
  <p>Camera frames and the rolling sequence buffer are processed in this browser tab. No recording or application-server upload is included. MediaPipe code and model files are downloaded from public CDNs.</p>
- <p>To reduce iPhone load, hand tracking runs on each available video frame while face and pose tracking run on alternating frames. Keep the phone steady, use good lighting, and frame face, shoulders and hands.</p>
+ <p>To reduce iPhone load, the camera requests an ideal 720×960 stream; the actual resolution is shown in diagnostics. Hand tracking runs on each processed video frame while face and pose tracking run every third frame. FPS, inference time, camera resolution and slow frame intervals are estimates for device testing, not certified benchmarks. Keep the phone steady, use good lighting, and frame face, shoulders and hands.</p>
  <p>ASL includes linguistic grammar, facial grammar, body movement and context. Landmark tracking is only a foundation.</p>
 </details></section>
 <footer>Research prototype only; not an interpreter or substitute for qualified human interpretation.</footer>
@@ -50,14 +54,14 @@ details{color:var(--muted);font-size:.9rem}summary{color:var(--ink);font-weight:
 import {FilesetResolver,HandLandmarker,FaceLandmarker,PoseLandmarker,DrawingUtils} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 const $=id=>document.getElementById(id),video=$("video"),canvas=$("overlay"),ctx=canvas.getContext("2d");
 let stream=null,handsModel=null,faceModel=null,poseModel=null,running=false,raf=0,lastVideoTime=-1,frameNo=0;
-let latestHands=[],latestFace=[],latestPose=[],latestBlendshapes=[],sequence=[];
+let latestHands=[],latestFace=[],latestPose=[],latestBlendshapes=[],sequence=[];\nlet frameTimes=[],lastProcessedAt=0,slowFrameCount=0,lastMetricsAt=0,inferenceMs=0;
 const MAX_AGE_MS=8000,MAX_SAMPLES=80;
 function message(t){$("message").textContent=t}
 function resize(){const w=video.videoWidth||480,h=video.videoHeight||640;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}}
 function stop(){
  running=false;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
  ctx.clearRect(0,0,canvas.width,canvas.height);latestHands=[];latestFace=[];latestPose=[];latestBlendshapes=[];sequence=[];
- $("hands").textContent="—";$("face").textContent="—";$("pose").textContent="—";$("samples").textContent="0";
+ $("hands").textContent="—";$("face").textContent="—";$("pose").textContent="—";$("samples").textContent="0";\n $("fps").textContent="—";$("inference").textContent="—";$("resolution").textContent="—";$("slowFrames").textContent="0";frameTimes=[];lastProcessedAt=0;slowFrameCount=0;
  $("placeholder").style.display="block";$("startButton").disabled=false;$("stopButton").disabled=true;$("systemStatus").textContent="Camera off";
 }
 function clonePoints(points){return (points||[]).map(p=>({x:p.x,y:p.y,z:p.z,visibility:p.visibility??null}))}
@@ -85,7 +89,7 @@ function loop(){
  if(video.readyState>=2&&video.currentTime!==lastVideoTime){
   lastVideoTime=video.currentTime;frameNo++;const now=performance.now();
   try{
-   const hr=handsModel.detectForVideo(video,now);latestHands=hr.landmarks||[];
+   const inferStart=performance.now();\n   const hr=handsModel.detectForVideo(video,now);latestHands=hr.landmarks||[];
    if(frameNo%3===0){
     const fr=faceModel.detectForVideo(video,now),pr=poseModel.detectForVideo(video,now);
     latestFace=fr.faceLandmarks||[];latestPose=pr.landmarks||[];
@@ -103,9 +107,9 @@ async function start(){
  try{
   if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw new Error("Open this page in Safari over HTTPS and allow camera access.");
   if(!handsModel||!faceModel||!poseModel)await loadModels();
-  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"user"},width:{ideal:960},height:{ideal:1280}}});
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"user"},width:{ideal:720},height:{ideal:960}}});
   video.srcObject=stream;await video.play();$("placeholder").style.display="none";running=true;lastVideoTime=-1;frameNo=0;
-  $("stopButton").disabled=false;$("systemStatus").textContent="Multimodal tracking active";message("Tracking hands, face and upper-body pose. Keep all three visible in frame.");loop();
+  $("stopButton").disabled=false;$("systemStatus").textContent="Multimodal tracking active";message("Tracking hands, face and upper-body pose. Performance diagnostics are live; keep all three visible in frame.");loop();
  }catch(e){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("startButton").disabled=false;$("systemStatus").textContent="Setup needed";message(e.message||"Could not start tracking. Check connection and Safari permissions.");}
 }
 $("startButton").addEventListener("click",start);$("stopButton").addEventListener("click",stop);
