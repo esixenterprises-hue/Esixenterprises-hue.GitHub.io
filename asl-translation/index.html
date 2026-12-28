@@ -54,14 +54,16 @@ details{color:var(--muted);font-size:.9rem}summary{color:var(--ink);font-weight:
 import {FilesetResolver,HandLandmarker,FaceLandmarker,PoseLandmarker,DrawingUtils} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 const $=id=>document.getElementById(id),video=$("video"),canvas=$("overlay"),ctx=canvas.getContext("2d");
 let stream=null,handsModel=null,faceModel=null,poseModel=null,running=false,raf=0,lastVideoTime=-1,frameNo=0;
-let latestHands=[],latestFace=[],latestPose=[],latestBlendshapes=[],sequence=[];\nlet frameTimes=[],lastProcessedAt=0,slowFrameCount=0,lastMetricsAt=0,inferenceMs=0;
+let latestHands=[],latestFace=[],latestPose=[],latestBlendshapes=[],sequence=[];
+let frameTimes=[],lastProcessedAt=0,slowFrameCount=0,lastMetricsAt=0,inferenceMs=0;
 const MAX_AGE_MS=8000,MAX_SAMPLES=80;
 function message(t){$("message").textContent=t}
 function resize(){const w=video.videoWidth||480,h=video.videoHeight||640;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}}
 function stop(){
  running=false;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
  ctx.clearRect(0,0,canvas.width,canvas.height);latestHands=[];latestFace=[];latestPose=[];latestBlendshapes=[];sequence=[];
- $("hands").textContent="—";$("face").textContent="—";$("pose").textContent="—";$("samples").textContent="0";\n $("fps").textContent="—";$("inference").textContent="—";$("resolution").textContent="—";$("slowFrames").textContent="0";frameTimes=[];lastProcessedAt=0;slowFrameCount=0;
+ $("hands").textContent="—";$("face").textContent="—";$("pose").textContent="—";$("samples").textContent="0";
+ $("fps").textContent="—";$("inference").textContent="—";$("resolution").textContent="—";$("slowFrames").textContent="0";frameTimes=[];lastProcessedAt=0;slowFrameCount=0;
  $("placeholder").style.display="block";$("startButton").disabled=false;$("stopButton").disabled=true;$("systemStatus").textContent="Camera off";
 }
 function clonePoints(points){return (points||[]).map(p=>({x:p.x,y:p.y,z:p.z,visibility:p.visibility??null}))}
@@ -89,7 +91,8 @@ function loop(){
  if(video.readyState>=2&&video.currentTime!==lastVideoTime){
   lastVideoTime=video.currentTime;frameNo++;const now=performance.now();
   try{
-   const inferStart=performance.now();\n   const hr=handsModel.detectForVideo(video,now);latestHands=hr.landmarks||[];
+   const inferStart=performance.now();
+   const hr=handsModel.detectForVideo(video,now);latestHands=hr.landmarks||[];
    if(frameNo%3===0){
     const fr=faceModel.detectForVideo(video,now),pr=poseModel.detectForVideo(video,now);
     latestFace=fr.faceLandmarks||[];latestPose=pr.landmarks||[];
