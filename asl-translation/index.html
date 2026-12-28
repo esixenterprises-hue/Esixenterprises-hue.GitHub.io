@@ -1,148 +1,113 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1220">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ASL Translation">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ASL Translation">
 <title>ASL Translation</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#142238;--line:#2a3b55;--ink:#f3f7fc;--muted:#b4c1d4;--mint:#75e0c5;--gold:#f5c76d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{width:min(100%,720px);margin:auto;padding:18px 15px 28px}
-header{padding:8px 2px 16px}.eyebrow{font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(--mint);font-weight:800}
-h1{font-size:2.1rem;line-height:1.05;margin:6px 0 7px}p{color:var(--muted);margin:5px 0}
-.panel{background:linear-gradient(150deg,#172942,#111c2d);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+main{width:min(100%,720px);margin:auto;padding:18px 15px 28px}header{padding:8px 2px 16px}.eyebrow{font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(--mint);font-weight:800}
+h1{font-size:2.1rem;line-height:1.05;margin:6px 0 7px}p{color:var(--muted);margin:5px 0}.panel{background:linear-gradient(150deg,#172942,#111c2d);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
 .topline{display:flex;justify-content:space-between;align-items:center;gap:10px}.status{font-size:.76rem;color:var(--muted);border:1px solid var(--line);padding:6px 9px;border-radius:999px}
 .stage{position:relative;aspect-ratio:3/4;background:#050a12;border-radius:13px;overflow:hidden;margin-top:12px;max-height:58vh;display:grid;place-items:center}
-video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-canvas{pointer-events:none}.placeholder{text-align:center;padding:24px;max-width:330px;color:var(--muted)}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}canvas{pointer-events:none}
+.placeholder{text-align:center;padding:24px;max-width:330px;color:var(--muted)}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 button{border:0;border-radius:12px;min-height:50px;padding:12px;font-size:1rem;font-weight:800;background:var(--mint);color:#06241d}
 button.secondary{background:#263b56;color:var(--ink);border:1px solid #405775}button:disabled{opacity:.45}
-.statusline{font-size:.9rem;min-height:42px;padding:8px 2px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#0c1726;border:1px solid var(--line);border-radius:12px;padding:12px}
-.stat small{display:block;color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em}
-.stat strong{display:block;font-size:1.25rem;margin-top:3px}
-.notice{font-size:.84rem;color:#f1dfb9;background:#282216;border-left:3px solid var(--gold);padding:10px 12px;border-radius:0 9px 9px 0}
-details{color:var(--muted);font-size:.9rem}summary{color:var(--ink);font-weight:700;padding:5px 0}
-footer{font-size:.78rem;color:var(--muted);padding:8px 2px}
-@media(min-width:600px){main{padding:26px}.stage{aspect-ratio:4/3;max-height:none}.stats{grid-template-columns:repeat(2,1fr)}}
-</style>
-</head>
-<body>
-<main>
-<header>
- <div class="eyebrow">Mobile research prototype · 0.2</div>
- <h1>ASL Translation</h1>
- <p>Building toward real-time, context-aware American Sign Language translation.</p>
-</header>
+.statusline{font-size:.9rem;min-height:42px;padding:8px 2px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#0c1726;border:1px solid var(--line);border-radius:12px;padding:12px}.stat small{display:block;color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em}
+.stat strong{display:block;font-size:1.25rem;margin-top:3px}.notice{font-size:.84rem;color:#f1dfb9;background:#282216;border-left:3px solid var(--gold);padding:10px 12px;border-radius:0 9px 9px 0}
+details{color:var(--muted);font-size:.9rem}summary{color:var(--ink);font-weight:700;padding:5px 0}footer{font-size:.78rem;color:var(--muted);padding:8px 2px}
+@media(min-width:600px){main{padding:26px}.stage{aspect-ratio:4/3;max-height:none}}
+</style></head>
+<body><main>
+<header><div class="eyebrow">iPhone research prototype · 0.3</div><h1>ASL Translation</h1><p>Multimodal movement capture for context-aware ASL research.</p></header>
 <section class="panel">
  <div class="topline"><strong>Live camera</strong><span class="status" id="systemStatus">Camera off</span></div>
- <div class="stage">
-  <div class="placeholder" id="placeholder"><strong>Camera preview</strong><p>Tap Start camera and allow Safari to use the camera. Keep both hands inside the frame.</p></div>
-  <video id="video" playsinline muted></video><canvas id="overlay"></canvas>
- </div>
- <div class="controls">
-  <button id="startButton">Start camera</button>
-  <button id="stopButton" class="secondary" disabled>Stop camera</button>
- </div>
- <div id="message" class="statusline" aria-live="polite">Ready. Camera permission is requested only when Start camera is tapped.</div>
+ <div class="stage"><div class="placeholder" id="placeholder"><strong>Camera preview</strong><p>Tap Start camera and allow Safari camera access. Keep your face, shoulders and hands in frame.</p></div><video id="video" playsinline muted></video><canvas id="overlay"></canvas></div>
+ <div class="controls"><button id="startButton">Start camera</button><button id="stopButton" class="secondary" disabled>Stop camera</button></div>
+ <div id="message" class="statusline" aria-live="polite">Ready. Camera permission is requested only after Start camera is tapped.</div>
 </section>
-<section class="panel">
- <div class="eyebrow">Live diagnostics</div>
+<section class="panel"><div class="eyebrow">Live tracking diagnostics</div>
  <div class="stats" style="margin-top:10px">
   <div class="stat"><small>Hands detected</small><strong id="hands">—</strong></div>
-  <div class="stat"><small>Landmarks per hand</small><strong id="points">—</strong></div>
+  <div class="stat"><small>Face detected</small><strong id="face">—</strong></div>
+  <div class="stat"><small>Body pose detected</small><strong id="pose">—</strong></div>
+  <div class="stat"><small>Recent sequence samples</small><strong id="samples">0</strong></div>
  </div>
- <p class="notice" style="margin-top:12px">Important: hand tracking is not sign recognition. This version does not yet identify signs or translate ASL.</p>
+ <p class="notice" style="margin-top:12px">This version tracks visual landmarks and facial blendshape coefficients. It does not identify signs, infer emotions, or translate ASL. Sequence samples stay temporarily in memory and are discarded when tracking stops or the page closes.</p>
 </section>
-<section class="panel">
- <details>
-  <summary>Privacy and compatibility</summary>
-  <p>Camera frames are processed in this browser tab and are not uploaded by this prototype. The page downloads the MediaPipe library and model from public CDNs. Camera access requires HTTPS and permission in Safari.</p>
-  <p>For best testing, use good front lighting, keep hands visible, and hold the phone steady. This prototype requests the front-facing camera.</p>
- </details>
-</section>
-<footer>Research prototype only. Not a certified interpreter or substitute for qualified human interpretation. ASL includes grammar, facial expression, body movement, and context—not just hand shapes.</footer>
+<section class="panel"><details><summary>Privacy, performance and compatibility</summary>
+ <p>Camera frames and the rolling sequence buffer are processed in this browser tab. No recording or application-server upload is included. MediaPipe code and model files are downloaded from public CDNs.</p>
+ <p>To reduce iPhone load, hand tracking runs on each available video frame while face and pose tracking run on alternating frames. Keep the phone steady, use good lighting, and frame face, shoulders and hands.</p>
+ <p>ASL includes linguistic grammar, facial grammar, body movement and context. Landmark tracking is only a foundation.</p>
+</details></section>
+<footer>Research prototype only; not an interpreter or substitute for qualified human interpretation.</footer>
 </main>
 <script type="module">
-import { FilesetResolver, HandLandmarker, DrawingUtils } from
- "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
-
-const $ = id => document.getElementById(id);
-const video=$("video"), canvas=$("overlay"), ctx=canvas.getContext("2d");
-let stream=null, landmarker=null, running=false, raf=0, lastVideoTime=-1;
-
-function setMessage(t){$("message").textContent=t}
-function stopCamera(){
- running=false;cancelAnimationFrame(raf);
- if(stream)stream.getTracks().forEach(track=>track.stop());
- stream=null;video.srcObject=null;
- ctx.clearRect(0,0,canvas.width,canvas.height);
- $("hands").textContent="—";$("points").textContent="—";
- $("placeholder").style.display="block";
- $("startButton").disabled=false;$("stopButton").disabled=true;
- $("systemStatus").textContent="Camera off";
+import {FilesetResolver,HandLandmarker,FaceLandmarker,PoseLandmarker,DrawingUtils} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+const $=id=>document.getElementById(id),video=$("video"),canvas=$("overlay"),ctx=canvas.getContext("2d");
+let stream=null,handsModel=null,faceModel=null,poseModel=null,running=false,raf=0,lastVideoTime=-1,frameNo=0;
+let latestHands=[],latestFace=[],latestPose=[],latestBlendshapes=[],sequence=[];
+const MAX_AGE_MS=8000,MAX_SAMPLES=80;
+function message(t){$("message").textContent=t}
+function resize(){const w=video.videoWidth||480,h=video.videoHeight||640;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}}
+function stop(){
+ running=false;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
+ ctx.clearRect(0,0,canvas.width,canvas.height);latestHands=[];latestFace=[];latestPose=[];latestBlendshapes=[];sequence=[];
+ $("hands").textContent="—";$("face").textContent="—";$("pose").textContent="—";$("samples").textContent="0";
+ $("placeholder").style.display="block";$("startButton").disabled=false;$("stopButton").disabled=true;$("systemStatus").textContent="Camera off";
 }
-function resizeCanvas(){
- const w=video.videoWidth||480,h=video.videoHeight||640;
- if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+function clonePoints(points){return (points||[]).map(p=>({x:p.x,y:p.y,z:p.z,visibility:p.visibility??null}))}
+function draw(){
+ resize();ctx.clearRect(0,0,canvas.width,canvas.height);const d=new DrawingUtils(ctx);
+ latestPose.forEach(p=>d.drawConnectors(p,PoseLandmarker.POSE_CONNECTIONS,{color:"#f5c76d",lineWidth:3}));
+ latestFace.forEach(f=>d.drawConnectors(f,FaceLandmarker.FACE_LANDMARKS_CONTOURS,{color:"#9caeff",lineWidth:1}));
+ latestHands.forEach(h=>{d.drawConnectors(h,HandLandmarker.HAND_CONNECTIONS,{color:"#75e0c5",lineWidth:4});d.drawLandmarks(h,{color:"#ffd166",lineWidth:1,radius:3})});
+ $("hands").textContent=String(latestHands.length);$("face").textContent=latestFace.length?"Yes":"No";$("pose").textContent=latestPose.length?"Yes":"No";$("samples").textContent=String(sequence.length);
 }
-function draw(result){
- resizeCanvas();ctx.clearRect(0,0,canvas.width,canvas.height);
- const drawing=new DrawingUtils(ctx), hands=result.landmarks||[];
- hands.forEach(hand=>{
-  drawing.drawConnectors(hand,HandLandmarker.HAND_CONNECTIONS,{color:"#75e0c5",lineWidth:4});
-  drawing.drawLandmarks(hand,{color:"#ffd166",lineWidth:1,radius:3});
- });
- $("hands").textContent=String(hands.length);
- $("points").textContent=hands.length?String(hands[0].length):"0";
+async function create(modelClass,vision,options){
+ const common={baseOptions:{modelAssetPath:options.path,delegate:"GPU"},runningMode:"VIDEO",...options.extra};
+ try{return await modelClass.createFromOptions(vision,common)}
+ catch(gpuError){common.baseOptions={modelAssetPath:options.path,delegate:"CPU"};return await modelClass.createFromOptions(vision,common)}
+}
+async function loadModels(){
+ const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+ const base="https://storage.googleapis.com/mediapipe-models/";
+ handsModel=await create(HandLandmarker,vision,{path:base+"hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",extra:{numHands:2}});
+ faceModel=await create(FaceLandmarker,vision,{path:base+"face_landmarker/face_landmarker/float16/1/face_landmarker.task",extra:{numFaces:1,outputFaceBlendshapes:true}});
+ poseModel=await create(PoseLandmarker,vision,{path:base+"pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",extra:{numPoses:1}});
 }
 function loop(){
  if(!running)return;
  if(video.readyState>=2&&video.currentTime!==lastVideoTime){
-  lastVideoTime=video.currentTime;
-  try{draw(landmarker.detectForVideo(video,performance.now()))}
-  catch(e){setMessage("Tracking paused: "+(e.message||"camera frame error"));stopCamera();return}
+  lastVideoTime=video.currentTime;frameNo++;const now=performance.now();
+  try{
+   const hr=handsModel.detectForVideo(video,now);latestHands=hr.landmarks||[];
+   if(frameNo%3===0){
+    const fr=faceModel.detectForVideo(video,now),pr=poseModel.detectForVideo(video,now);
+    latestFace=fr.faceLandmarks||[];latestPose=pr.landmarks||[];
+    latestBlendshapes=(fr.faceBlendshapes||[]).map(face=>face.categories.map(c=>({name:c.categoryName,score:c.score})));
+    sequence.push({t:now,hands:latestHands.map(clonePoints),face:latestFace.map(clonePoints),pose:latestPose.map(clonePoints),faceBlendshapes:latestBlendshapes});
+    sequence=sequence.filter(s=>now-s.t<=MAX_AGE_MS).slice(-MAX_SAMPLES);
+   }
+   draw();
+  }catch(e){message("Tracking error: "+(e.message||"unknown error"));stop();return}
  }
  raf=requestAnimationFrame(loop);
 }
-async function loadLandmarker(){
- const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
- const base={modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"};
+async function start(){
+ $("startButton").disabled=true;$("systemStatus").textContent="Loading models…";message("Loading hand, face and body tracking models. First load may take a little longer.");
  try{
-  return await HandLandmarker.createFromOptions(vision,{baseOptions:{...base,delegate:"GPU"},runningMode:"VIDEO",numHands:2});
- }catch(gpuError){
-  return await HandLandmarker.createFromOptions(vision,{baseOptions:{...base,delegate:"CPU"},runningMode:"VIDEO",numHands:2});
- }
-}
-async function startCamera(){
- $("startButton").disabled=true;
- $("systemStatus").textContent="Preparing…";
- setMessage("Loading hand tracking. Keep this page open…");
- try{
-  if(!window.isSecureContext)throw new Error("Camera access requires a secure HTTPS website.");
-  if(!navigator.mediaDevices?.getUserMedia)throw new Error("Camera access is unavailable in this browser. Open this page in Safari over HTTPS.");
-  if(!landmarker)landmarker=await loadLandmarker();
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw new Error("Open this page in Safari over HTTPS and allow camera access.");
+  if(!handsModel||!faceModel||!poseModel)await loadModels();
   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"user"},width:{ideal:960},height:{ideal:1280}}});
-  video.srcObject=stream;await video.play();
-  $("placeholder").style.display="none";running=true;lastVideoTime=-1;
-  $("stopButton").disabled=false;$("systemStatus").textContent="Hand tracking active";
-  setMessage("Show your hands. Green lines indicate detected hand landmarks.");
-  loop();
- }catch(e){
-  if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
-  $("startButton").disabled=false;$("systemStatus").textContent="Setup needed";
-  setMessage(e.message||"Unable to start. Check Safari camera permission and internet connection.");
- }
+  video.srcObject=stream;await video.play();$("placeholder").style.display="none";running=true;lastVideoTime=-1;frameNo=0;
+  $("stopButton").disabled=false;$("systemStatus").textContent="Multimodal tracking active";message("Tracking hands, face and upper-body pose. Keep all three visible in frame.");loop();
+ }catch(e){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("startButton").disabled=false;$("systemStatus").textContent="Setup needed";message(e.message||"Could not start tracking. Check connection and Safari permissions.");}
 }
-$("startButton").addEventListener("click",startCamera);
-$("stopButton").addEventListener("click",stopCamera);
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&running)stopCamera()});
-window.addEventListener("pagehide",stopCamera);
-</script>
-</body>
-</html>
+$("startButton").addEventListener("click",start);$("stopButton").addEventListener("click",stop);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&running)stop()});window.addEventListener("pagehide",stop);
+</script></body></html>
