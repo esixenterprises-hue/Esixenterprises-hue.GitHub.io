@@ -1,4 +1,4 @@
-# ASL Translation — iPhone Prototype 0.4
+# ASL Translation — iPhone Prototype 0.5
 
 ## Run on iPhone
 Open the HTTPS site in Safari: https://esixenterprises-hue.github.io/asl-translation/
@@ -8,7 +8,7 @@ Tap **Start camera** and allow camera access. Keep face, shoulders, and hands in
 - Tracks up to two hands (21 landmarks per hand).
 - Tracks one face with facial landmark contours and MediaPipe face blendshape coefficients.
 - Tracks one upper-body pose.
-- Builds a rolling, in-memory sequence buffer (up to 8 seconds / 80 samples) containing synchronized hand, face, pose and blendshape observations.
+- Builds a rolling, in-memory sequence buffer (up to 8 seconds / 80 samples) containing synchronized hand, face, pose and blendshape observations.\n- Adds consent-gated research capture for human-labeled isolated feature examples and explicitly started/stopped continuous sequences.\n- Exports user-selected landmark feature data as JSON; examples remain in tab memory until export, clearing, or page close. No video is recorded and no application backend receives data.\n- Includes pseudonymous signer-code field, consent confirmation gate, in-memory sample counts, and explicit clear action.
 - Does not save the sequence, record video, upload camera frames to an application backend, recognize signs, infer emotions, or translate ASL.
 
 Face and pose inference are run every third video frame to reduce load on iPhone. Hands are tracked on each processed video frame. Prototype 0.4 adds live estimated processing rate, inference time, actual camera resolution and slow-frame interval diagnostics. The camera requests an ideal 720×960 stream to reduce device load. These are diagnostic estimates, not certified benchmarks; real-device testing remains necessary.
@@ -16,13 +16,13 @@ Face and pose inference are run every third video frame to reduce load on iPhone
 ## Privacy
 Camera frames and the short rolling sequence buffer are processed in the browser. The buffer is discarded when tracking stops or the page closes. MediaPipe code and model files are downloaded from public CDNs. No application server is included.
 
-## Full project roadmap
+## Phase 3–6 implementation status\n- **Phase 3 — Device performance/capture validation:** performance diagnostics are implemented (estimated processing rate, inference time, actual camera resolution, slow-frame intervals). **Not complete—requires real iPhone testing** for lighting, framing, hand visibility, dropped frames, heat and battery behavior.\n- **Phase 4 — Dataset and consent framework:** protocol documented in [DATASET_AND_MODEL_PROTOCOL.md](research/DATASET_AND_MODEL_PROTOCOL.md); capture UI includes a consent confirmation gate and pseudonymous signer code. **Not complete—each signer still needs an actual documented consent record and dataset licenses must be reviewed individually.** The app does not collect or verify consent documents.\n- **Phase 5 — Isolated sign recognition:** normalized landmark feature capture and JSON export are implemented. **Not complete—no vocabulary has been approved, no licensed annotated corpus is present, and no classifier has been trained or evaluated.**\n- **Phase 6 — Continuous sequence recognition:** explicit start/stop sequence capture and timestamped feature export are implemented. **Not complete—no temporal model or segmentation system has been trained or validated.**\n\nSee [the dataset, consent, and model protocol](research/DATASET_AND_MODEL_PROTOCOL.md) before collecting or importing any examples.\n\n## Full project roadmap
 1. iPhone camera and hand tracking — camera verified by user; initial hand tracker.
 2. Multimodal tracking — hand, face, upper-body pose, facial blendshape observations and synchronized short sequence buffer.
 3. Device performance and capture validation — instrumented in prototype 0.4; awaiting user testing of processing rate, inference time, camera resolution, slow-frame intervals, lighting, distance, framing, left/right hands, heat and battery behavior.
-4. Dataset and consent framework — identify appropriately licensed data; establish consent, signer diversity, annotation standards and privacy protections.
-5. Isolated sign recognition — train/evaluate a limited vocabulary baseline, with signer-independent test splits.
-6. Continuous sign sequence recognition — recognize transitions and temporal patterns rather than isolated still frames.
+4. Dataset and consent framework — protocol and consent-gated capture scaffold implemented; awaiting actual consent records, dataset license review, signer diversity, annotation standards and privacy review.
+5. Isolated sign recognition — feature capture/export scaffold implemented; awaiting approved vocabulary, licensed annotated examples, training and signer-independent evaluation.
+6. Continuous sign sequence recognition — explicit sequence capture/export scaffold implemented; awaiting temporal model training, annotation and signer-independent evaluation.
 7. ASL linguistic representation — develop gloss/feature sequence handling and preserve non-manual grammatical markers; avoid treating gloss as a complete language representation.
 8. ASL-to-English translation — build and evaluate context-aware sentence translation, with uncertainty and correction handling.
 9. English-to-ASL support — explore validated signing output with Deaf/ASL-fluent collaborators; avoid presenting unvalidated avatar signing as fluent ASL.
