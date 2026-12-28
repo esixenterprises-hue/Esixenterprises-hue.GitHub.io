@@ -76,10 +76,10 @@ function message(t){$("message").textContent=t}
 function resize(){const w=video.videoWidth||480,h=video.videoHeight||640;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}}
 function stop(){
  running=false;activeCapture=null;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
- ctx.clearRect(0,0,canvas.width,canvas.height);latestHands=[];latestFace=[];latestPose=[];latestBlendshapes=[];sequence=[];
+ ctx.clearRect(0,0,canvas.width,canvas.height);latestHands=[];latestFace=[];latestPose=[];latestBlendshapes=[];latestHandedness=[];sequence=[];
  $("hands").textContent="—";$("face").textContent="—";$("pose").textContent="—";$("samples").textContent="0";
  $("fps").textContent="—";$("inference").textContent="—";$("resolution").textContent="—";$("slowFrames").textContent="0";frameTimes=[];lastProcessedAt=0;slowFrameCount=0;
- $("placeholder").style.display="block";$("startButton").disabled=false;$("stopButton").disabled=true;$("systemStatus").textContent="Camera off";
+ $("placeholder").style.display="block";$("startButton").disabled=false;$("stopButton").disabled=true;$("systemStatus").textContent="Camera off";\n updateCaptureControls();
 }
 function clonePoints(points){return (points||[]).map(p=>({x:p.x,y:p.y,z:p.z,visibility:p.visibility??null}))}
 function draw(){
