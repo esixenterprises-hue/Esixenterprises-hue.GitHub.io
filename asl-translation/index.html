@@ -100,6 +100,17 @@ function loop(){
     sequence.push({t:now,hands:latestHands.map(clonePoints),face:latestFace.map(clonePoints),pose:latestPose.map(clonePoints),faceBlendshapes:latestBlendshapes});
     sequence=sequence.filter(s=>now-s.t<=MAX_AGE_MS).slice(-MAX_SAMPLES);
    }
+   inferenceMs=performance.now()-inferStart;
+   if(lastProcessedAt&&now-lastProcessedAt>100)slowFrameCount++;
+   lastProcessedAt=now;
+   frameTimes.push(now);frameTimes=frameTimes.filter(t=>now-t<=2000);
+   if(now-lastMetricsAt>=1000){
+    $("fps").textContent=String(Math.round(frameTimes.length/2*10)/10);
+    $("inference").textContent=Math.round(inferenceMs)+" ms";
+    $("resolution").textContent=video.videoWidth+"×"+video.videoHeight;
+    $("slowFrames").textContent=String(slowFrameCount);
+    lastMetricsAt=now;
+   }
    draw();
   }catch(e){message("Tracking error: "+(e.message||"unknown error"));stop();return}
  }
